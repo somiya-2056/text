@@ -1,3 +1,4 @@
 .env
 student.db
 write_log.txt
+/backups
