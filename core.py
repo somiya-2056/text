@@ -117,12 +117,12 @@ def _client(api_key):
 
 
 class RateLimitError(Exception):
-    """Gemini kept answering 429 (quota / requests-per-minute) even after waiting."""
+    """Gemini stayed busy (429 rate limit or 503 high demand) even after waiting."""
 
 
 def ask_gemini(prompt, api_key, waits=(20, 40, 60), system=None, json_mode=False):
     """One call to Gemini. temperature=0 so results are repeatable (important for evaluation).
-    On a 429 (rate limit) it waits and tries again, up to len(waits) times."""
+    On a 429 (rate limit) or 503 (server busy) it waits and tries again, up to len(waits) times."""
     for attempt in range(len(waits) + 1):
         try:
             resp = _client(api_key).models.generate_content(
@@ -136,12 +136,12 @@ def ask_gemini(prompt, api_key, waits=(20, 40, 60), system=None, json_mode=False
             )
             return (resp.text or "").strip()
         except Exception as e:
-            limited = "429" in str(e) or "RESOURCE_EXHAUSTED" in str(e)
+            limited = any(t in str(e) for t in ("429", "RESOURCE_EXHAUSTED", "503", "UNAVAILABLE"))
             if not limited:
                 raise
             if attempt == len(waits):
                 raise RateLimitError(str(e)[:200]) from e
-            print(f"Rate limited by Gemini. Waiting {waits[attempt]}s...", flush=True)
+            print(f"Gemini is busy or rate limited. Waiting {waits[attempt]}s...", flush=True)
             time.sleep(waits[attempt])
 
 
