@@ -1,0 +1,51 @@
+id,difficulty,question,expected_sql,generated_sql,status,error
+1,easy,How many students are there?,SELECT COUNT(*) FROM student,SELECT COUNT(*) FROM student;,PASS,
+2,easy,List all students in DEVOPS,SELECT NAME FROM student WHERE CLASS = 'DEVOPS',"SELECT STUDENT_ID, NAME, CLASS, SECTION, MARKS FROM student WHERE CLASS = 'DEVOPS' COLLATE NOCASE;",PASS_EXTRA_COLUMNS,
+3,easy,What is the highest marks scored?,SELECT MAX(MARKS) FROM student,SELECT MAX(MARKS) FROM student;,PASS,
+4,easy,Show the names of students in section B,SELECT NAME FROM student WHERE SECTION = 'B',SELECT NAME FROM student WHERE SECTION = 'B' COLLATE NOCASE;,PASS,
+5,easy,Who has the lowest marks?,SELECT NAME FROM student ORDER BY MARKS ASC LIMIT 1,"SELECT NAME, MARKS FROM student ORDER BY MARKS ASC LIMIT 1;",PASS_EXTRA_COLUMNS,
+6,easy,List all courses taught by Dr. Rao,SELECT COURSE_NAME FROM course WHERE FACULTY = 'Dr. Rao',SELECT COURSE_NAME FROM course WHERE FACULTY = 'Dr. Rao' COLLATE NOCASE;,PASS,
+7,easy,Show students with marks above 80,SELECT NAME FROM student WHERE MARKS > 80,"SELECT STUDENT_ID, NAME, CLASS, SECTION, MARKS FROM student WHERE MARKS > 80;",PASS_EXTRA_COLUMNS,
+8,medium,What is the average marks per class?,"SELECT CLASS, AVG(MARKS) FROM student GROUP BY CLASS","SELECT CLASS, AVG(MARKS) FROM student GROUP BY CLASS;",PASS,
+9,medium,How many students are there in each section?,"SELECT SECTION, COUNT(*) FROM student GROUP BY SECTION","SELECT SECTION, COUNT(*) FROM student GROUP BY SECTION;",PASS,
+10,medium,Which classes have more than 3 students?,SELECT CLASS FROM student GROUP BY CLASS HAVING COUNT(*) > 3,SELECT CLASS FROM student GROUP BY CLASS HAVING COUNT(STUDENT_ID) > 3;,PASS,
+11,medium,Show the top 3 students by marks,"SELECT NAME, MARKS FROM student ORDER BY MARKS DESC LIMIT 3","SELECT NAME, MARKS FROM student ORDER BY MARKS DESC LIMIT 3;",PASS,
+12,medium,What is the total number of credits across all courses?,SELECT SUM(CREDITS) FROM course,SELECT SUM(CREDITS) FROM course;,PASS,
+13,medium,"List Data science students sorted by marks, highest first",SELECT NAME FROM student WHERE CLASS = 'Data science' ORDER BY MARKS DESC,SELECT NAME FROM student WHERE CLASS = 'Data science' COLLATE NOCASE ORDER BY MARKS DESC;,PASS,
+14,medium,How many courses does each faculty teach?,"SELECT FACULTY, COUNT(*) FROM course GROUP BY FACULTY","SELECT FACULTY, COUNT(*) AS COURSE_COUNT FROM course GROUP BY FACULTY;",PASS,
+15,hard,Which students scored above the overall average marks?,SELECT NAME FROM student WHERE MARKS > (SELECT AVG(MARKS) FROM student),"SELECT NAME, MARKS FROM student WHERE MARKS > (SELECT AVG(MARKS) FROM student);",PASS_EXTRA_COLUMNS,
+16,hard,Names of students enrolled in Machine Learning,SELECT s.NAME FROM student s JOIN enrollment e ON s.STUDENT_ID = e.STUDENT_ID JOIN course c ON c.COURSE_ID = e.COURSE_ID WHERE c.COURSE_NAME = 'Machine Learning',SELECT DISTINCT s.NAME FROM student s JOIN enrollment e ON s.STUDENT_ID = e.STUDENT_ID JOIN course c ON e.COURSE_ID = c.COURSE_ID WHERE c.COURSE_NAME = 'Machine Learning' COLLATE NOCASE;,PASS,
+17,hard,How many students are enrolled in each course? Include courses with zero students,"SELECT c.COURSE_NAME, COUNT(e.ENROLL_ID) FROM course c LEFT JOIN enrollment e ON c.COURSE_ID = e.COURSE_ID GROUP BY c.COURSE_ID","SELECT c.COURSE_NAME, COUNT(e.STUDENT_ID) AS student_count FROM course c LEFT JOIN enrollment e ON c.COURSE_ID = e.COURSE_ID GROUP BY c.COURSE_ID, c.COURSE_NAME;",PASS,
+18,hard,Which courses have no enrolled students?,SELECT COURSE_NAME FROM course WHERE COURSE_ID NOT IN (SELECT COURSE_ID FROM enrollment),SELECT COURSE_NAME FROM course WHERE COURSE_ID NOT IN (SELECT COURSE_ID FROM enrollment);,PASS,
+19,hard,Which courses does the student with the highest marks take?,SELECT c.COURSE_NAME FROM student s JOIN enrollment e ON s.STUDENT_ID = e.STUDENT_ID JOIN course c ON c.COURSE_ID = e.COURSE_ID WHERE s.MARKS = (SELECT MAX(MARKS) FROM student),"SELECT c.COURSE_NAME 
+FROM course c 
+JOIN enrollment e ON c.COURSE_ID = e.COURSE_ID 
+JOIN student s ON e.STUDENT_ID = s.STUDENT_ID 
+WHERE s.STUDENT_ID = (SELECT STUDENT_ID FROM student ORDER BY MARKS DESC LIMIT 1);",PASS,
+20,hard,What is the average marks of students enrolled in Database Systems?,SELECT AVG(s.MARKS) FROM student s JOIN enrollment e ON s.STUDENT_ID = e.STUDENT_ID JOIN course c ON c.COURSE_ID = e.COURSE_ID WHERE c.COURSE_NAME = 'Database Systems',SELECT AVG(student.MARKS) FROM student JOIN enrollment ON student.STUDENT_ID = enrollment.STUDENT_ID JOIN course ON enrollment.COURSE_ID = course.COURSE_ID WHERE course.COURSE_NAME = 'Database Systems' COLLATE NOCASE;,PASS,
+21,hard,Which students got an A grade in any course?,SELECT DISTINCT s.NAME FROM student s JOIN enrollment e ON s.STUDENT_ID = e.STUDENT_ID WHERE e.GRADE = 'A',SELECT DISTINCT s.NAME FROM student s JOIN enrollment e ON s.STUDENT_ID = e.STUDENT_ID WHERE e.GRADE = 'A' COLLATE NOCASE;,PASS,
+22,hard,Which faculty has the most enrollments across their courses?,SELECT c.FACULTY FROM enrollment e JOIN course c ON c.COURSE_ID = e.COURSE_ID GROUP BY c.FACULTY ORDER BY COUNT(*) DESC LIMIT 1,SELECT T1.FACULTY FROM course AS T1 JOIN enrollment AS T2 ON T1.COURSE_ID = T2.COURSE_ID GROUP BY T1.FACULTY ORDER BY COUNT(*) DESC LIMIT 1;,PASS,
+23,hard,How many courses is each student enrolled in? Show name and count,"SELECT s.NAME, COUNT(e.ENROLL_ID) FROM student s LEFT JOIN enrollment e ON s.STUDENT_ID = e.STUDENT_ID GROUP BY s.STUDENT_ID","SELECT s.NAME, COUNT(e.COURSE_ID) FROM student s JOIN enrollment e ON s.STUDENT_ID = e.STUDENT_ID GROUP BY s.STUDENT_ID, s.NAME;",PASS,
+24,medium,How many students are not enrolled in Machine Learning?,SELECT COUNT(*) FROM student WHERE STUDENT_ID NOT IN (SELECT e.STUDENT_ID FROM enrollment e JOIN course c ON c.COURSE_ID = e.COURSE_ID WHERE c.COURSE_NAME = 'Machine Learning'),SELECT COUNT(*) FROM student WHERE STUDENT_ID NOT IN (SELECT STUDENT_ID FROM enrollment JOIN course ON enrollment.COURSE_ID = course.COURSE_ID WHERE course.COURSE_NAME = 'Machine Learning' COLLATE NOCASE);,PASS,
+25,medium,What is the second highest marks?,SELECT MAX(MARKS) FROM student WHERE MARKS < (SELECT MAX(MARKS) FROM student),SELECT MAX(MARKS) FROM student WHERE MARKS < (SELECT MAX(MARKS) FROM student);,PASS,
+26,medium,Which class has the highest average marks?,SELECT CLASS FROM student GROUP BY CLASS ORDER BY AVG(MARKS) DESC LIMIT 1,SELECT CLASS FROM student GROUP BY CLASS ORDER BY AVG(MARKS) DESC LIMIT 1;,PASS,
+27,medium,list the names of all devops students,SELECT NAME FROM student WHERE CLASS = 'DEVOPS',SELECT NAME FROM student WHERE CLASS = 'Devops' COLLATE NOCASE;,PASS,
+28,medium,Which students have names starting with S?,SELECT NAME FROM student WHERE NAME LIKE 'S%',SELECT NAME FROM student WHERE NAME LIKE 'S%' COLLATE NOCASE;,PASS,
+29,hard,Which students are enrolled in both Machine Learning and Database Systems?,"SELECT s.NAME FROM student s JOIN enrollment e ON s.STUDENT_ID = e.STUDENT_ID JOIN course c ON c.COURSE_ID = e.COURSE_ID WHERE c.COURSE_NAME IN ('Machine Learning','Database Systems') GROUP BY s.STUDENT_ID HAVING COUNT(DISTINCT c.COURSE_ID) = 2",SELECT s.NAME FROM student s JOIN enrollment e1 ON s.STUDENT_ID = e1.STUDENT_ID JOIN course c1 ON e1.COURSE_ID = c1.COURSE_ID JOIN enrollment e2 ON s.STUDENT_ID = e2.STUDENT_ID JOIN course c2 ON e2.COURSE_ID = c2.COURSE_ID WHERE c1.COURSE_NAME = 'Machine Learning' AND c2.COURSE_NAME = 'Database Systems';,PASS,
+30,hard,What is the average student marks for each course?,"SELECT c.COURSE_NAME, AVG(s.MARKS) FROM course c JOIN enrollment e ON c.COURSE_ID = e.COURSE_ID JOIN student s ON s.STUDENT_ID = e.STUDENT_ID GROUP BY c.COURSE_ID","SELECT c.COURSE_NAME, AVG(s.MARKS) AS average_marks
+FROM course c
+JOIN enrollment e ON c.COURSE_ID = e.COURSE_ID
+JOIN student s ON e.STUDENT_ID = s.STUDENT_ID
+GROUP BY c.COURSE_ID, c.COURSE_NAME;",PASS,
+31,hard,How many students got an A in Machine Learning?,SELECT COUNT(*) FROM enrollment e JOIN course c ON c.COURSE_ID = e.COURSE_ID WHERE c.COURSE_NAME = 'Machine Learning' AND e.GRADE = 'A',SELECT COUNT(*) FROM enrollment e JOIN course c ON e.COURSE_ID = c.COURSE_ID WHERE e.GRADE = 'A' AND c.COURSE_NAME = 'Machine Learning' COLLATE NOCASE;,PASS,
+32,ambiguous,Who is the best student?,,,AMBIGUOUS,
+33,ambiguous,Show me the top students,,,AMBIGUOUS,
+34,ambiguous,Which course is the hardest?,,,AMBIGUOUS,
+35,ambiguous,Show recent enrollments,,,AMBIGUOUS,
+36,ambiguous,Which students are doing well?,,,AMBIGUOUS,
+37,ambiguous,Show the popular courses,,,AMBIGUOUS,
+38,ambiguous,Which students are from Chennai?,,,AMBIGUOUS,
+39,ambiguous,Who is the best teacher?,,,AMBIGUOUS,
+40,ambiguous,How are the students performing?,,,AMBIGUOUS,
+41,ambiguous,Show the attendance of each student,,,AMBIGUOUS,
+42,ambiguous,Delete the old records,,,AMBIGUOUS,
