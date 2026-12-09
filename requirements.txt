@@ -1,4 +1,4 @@
-streamlit
-google-generativeai
+streamlit>=1.50
+google-genai
 python-dotenv
 pandas

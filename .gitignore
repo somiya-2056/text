@@ -1,4 +1,8 @@
 .env
 student.db
+eval.db
 write_log.txt
-/backups
+backups/
+results*.csv
+__pycache__/
+*.pyc
