@@ -6,3 +6,4 @@ backups/
 results*.csv
 __pycache__/
 *.pyc
+.venv/
